@@ -1,0 +1,4 @@
+test-results/
+Brownfield/Tenants/
+__pycache__/
+*.py[cod]

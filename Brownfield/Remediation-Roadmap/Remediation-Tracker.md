@@ -1,23 +1,40 @@
 # Remediation Tracker
 
+Every action should trace to a finding and risk register entry. Preserve identifiers when work is exported to a project or ticketing system.
+
 ## Summary
 
-| Priority | Total | Open | In Progress | Complete |
-|----------|----------|----------|----------|----------|
-| P1 | | | | |
-| P2 | | | | |
-| P3 | | | | |
-| P4 | | | | |
+| Priority | Total | Open | In Progress | Validation Pending | Complete |
+|----------|----------|----------|----------|----------|----------|
+| P1 | | | | | |
+| P2 | | | | | |
+| P3 | | | | | |
+| P4 | | | | | |
+
+In tenant-specific assessment folders, the Maester importer calculates these counts from the active remediation table. Open includes not-started and reopened work; validation-pending items remain separate until an owner confirms closure.
 
 ---
 
 # Active Remediation Items
 
-| ID | Finding | Priority | Owner | Status | Target Date |
-|----|----|----|----|----|----|
-| REM-001 | | P1 | | Not Started | |
-| REM-002 | | P1 | | In Progress | |
-| REM-003 | | P2 | | Complete | |
+| ID | Finding ID | Risk ID | Priority | Owner | Status | Target Date | Validation evidence |
+|----|----|----|----|----|----|----|----|
+| REM-001 | | | P1 | | Not Started | | |
+| REM-002 | | | P1 | | In Progress | | |
+| REM-003 | | | P2 | | Complete | | |
+
+## Implementation record
+
+### REM-001
+
+**Scope:**  
+**Prerequisites:**  
+**Implementation steps:**  
+**Rollback:**  
+**Validation:**  
+**Evidence:**  
+**Business impact:**  
+**Approval:**  
 
 ---
 

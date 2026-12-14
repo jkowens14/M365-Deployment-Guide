@@ -123,7 +123,7 @@ High
 - [ ] Break Glass Account 1 Exists
 - [ ] Break Glass Account 2 Exists
 - [ ] Global Administrator Assigned
-- [ ] Excluded from Conditional Access
+- [ ] Conditional Access exclusions limited to emergency access requirements
 - [ ] Password secured
 - [ ] Monitoring configured
 

@@ -288,10 +288,11 @@ ga-breakglass-02
 
 Requirements:
 
-- Minimum 20-character password
-- Stored in secure vault
-- Excluded from MFA policies
-- Excluded from Conditional Access
+- Strong, unique credentials stored in separate secure locations
+- Cloud-only identities
+- Permanent Global Administrator assignment limited to the two emergency accounts
+- Excluded from Conditional Access only where an exclusion is necessary to preserve emergency access
+- MFA or another approved authentication method configured according to organizational policy
 - Monitored through sign-in alerts
 
 ---

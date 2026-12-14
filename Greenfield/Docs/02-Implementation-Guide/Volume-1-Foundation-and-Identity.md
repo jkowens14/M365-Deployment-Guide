@@ -246,12 +246,10 @@ Entra Admin Center
 
 Assign:
 
-- Global Administrator
-- Intune Administrator
-- Exchange Administrator
-- Teams Administrator
-- User Administrator
-- Helpdesk Administrator
+- Only the minimum roles required for the administrator's duties
+- Prefer Microsoft Entra built-in roles such as Intune Administrator, Exchange Administrator, Teams Administrator, User Administrator, and Helpdesk Administrator
+- Use time-bound elevation through Privileged Identity Management where licensed
+- Reserve Global Administrator for break-glass and other approved emergency or setup duties
 
 ### Validation
 
@@ -274,15 +272,17 @@ ga-breakglass-02
 ### Procedure
 
 1. Create cloud-only users.
-2. Assign Global Administrator.
-3. Configure 20+ character password.
-4. Store credentials securely.
+2. Assign the Global Administrator role only when permanent emergency access is required.
+3. Generate long, unique credentials and store them in separate secured locations.
+4. Configure the approved emergency authentication method.
+5. Exclude break-glass accounts from Conditional Access only where required to preserve emergency access.
 
 ### Validation
 
 - [ ] Accounts exist
 - [ ] Sign-in verified
 - [ ] Passwords secured
+- [ ] Emergency access tested
 
 ---
 

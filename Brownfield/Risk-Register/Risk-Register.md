@@ -1,5 +1,7 @@
 # Risk Register
 
+Use [Risk-Scoring-Model.md](../Assessment-Framework/Risk-Scoring-Model.md) to set impact and likelihood. Link each risk to assessment evidence and, where applicable, an entry in [Remediation-Tracker.md](../Remediation-Roadmap/Remediation-Tracker.md).
+
 ## Risk Scoring Model
 
 Risk = Impact × Likelihood
@@ -22,11 +24,11 @@ Risk = Impact × Likelihood
 
 # Active Risks
 
-| ID | Risk | Category | Impact | Likelihood | Score | Priority | Owner |
-|----|----|----|----|----|----|----|----|
-| R001 | | | | | | | |
-| R002 | | | | | | | |
-| R003 | | | | | | | |
+| ID | Risk | Category | Impact | Likelihood | Score | Priority | Owner | Status | Review date |
+|----|----|----|----|----|----|----|----|----|----|
+| R001 | | | | | | | | Open | |
+| R002 | | | | | | | | Open | |
+| R003 | | | | | | | | Open | |
 
 ---
 
@@ -60,7 +62,19 @@ Risk = Impact × Likelihood
 
 ### Mitigation
 
--
+### Compensating Controls
+
+### Evidence
+
+### Remediation ID
+
+### Residual Risk
+
+### Accepted By
+
+### Acceptance Date
+
+### Review Date
 
 ### Owner
 
