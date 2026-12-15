@@ -10,6 +10,8 @@
 
 # Assessment Scoring
 
+Use the [Tenant Health Scorecard](Tenant-Health-Scorecard.md) rubric to score applicable controls and calculate coverage. Checklist boxes record review progress only; they are not scores. Evidence that is unavailable is Not assessed, not a pass. Use the bands below only after the scorecard formula has been applied.
+
 | Score | Rating |
 |---------|---------|
 | 90-100 | Excellent |

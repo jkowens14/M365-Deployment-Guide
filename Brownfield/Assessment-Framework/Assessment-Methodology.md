@@ -22,27 +22,25 @@ Every finding should include:
 
 | Field | Requirement |
 |---|---|
-| ID | Stable identifier, such as `ID-001` |
-| Category | Identity, endpoint, security, collaboration, Azure, licensing, or operations |
-| Title | Short description of the gap |
-| Evidence | Screenshot, export, policy ID, query, or control reference |
-| Confidence | Confirmed, likely, or unable to validate |
-| Current state | Observed configuration |
-| Target state | Required baseline or approved exception |
-| Impact | Confidentiality, integrity, availability, compliance, or operational effect |
-| Likelihood | Rare, possible, likely, or almost certain |
-| Score | Impact multiplied by likelihood |
-| Priority | P1, P2, P3, or P4 |
-| Owner | Accountable individual or team |
-| Remediation | Action, prerequisites, and validation method |
-| Target date | Agreed implementation deadline |
-| Status | Open, in progress, accepted, mitigated, or closed |
+| ID | Stable finding or risk identifier |
+| Category and affected scope | Service, population, or asset in scope |
+| Finding and evidence | Observed condition, source, confidence, and evidence date |
+| Risk statement | Cause, event, and business impact |
+| Inherent impact and likelihood | Assessment before considering controls |
+| Existing controls | Controls and evidence that affect residual risk |
+| Residual impact and likelihood | Assessment after considering existing controls |
+| Risk rating | Calculated from impact multiplied by likelihood |
+| Suggested remediation priority | Initial P1-P4 scheduling suggestion; document its source |
+| Approved remediation priority | Owner-approved P1-P4 urgency, separate from risk rating |
+| Owner and treatment | Accountable individual, response, plan, and target date |
+| Acceptance decision | Approver, rationale, acceptance date, and next review date |
+| Status | Needs Assessment, Open, Treatment Planned, Accepted, Mitigated - Verify, Reopened, Closed, or Not a Risk |
 
-Use [Risk-Scoring-Model.md](Risk-Scoring-Model.md) for scoring and [Remediation-Tracker.md](../Remediation-Roadmap/Remediation-Tracker.md) for delivery tracking.
+Use [Risk-Register.md](../Risk-Register/Risk-Register.md) to review Maester findings and maintain assessed risks. Use [Risk-Scoring-Model.md](Risk-Scoring-Model.md) for risk rating, [Remediation-Priority-Matrix.md](Remediation-Priority-Matrix.md) for scheduling urgency, and [Remediation-Tracker.md](../Remediation-Roadmap/Remediation-Tracker.md) for delivery tracking. Maester-generated categories cover the four core Microsoft 365 areas; use the dashboard category override for Azure, Licensing, or Operations findings.
 
 ## Phase 1 - Discovery
 
-Collect tenant inventory, licensing, identity, devices, security, collaboration, Azure, and service health evidence. Use the documents in [../Discovery](../Discovery/) as the collection checklist.
+Collect tenant inventory, licensing, identity, devices, security, collaboration, Azure, and service health evidence. Use the documents in [../Discovery](../Discovery/) as the collection checklist. The baseline importer creates tenant-scoped copies under `Brownfield/Tenants/<tenant-key>/Discovery/` and refreshes the automated inventory block on later runs. Review unavailable sources and complete qualitative findings manually; aggregate counts do not prove control effectiveness. Edit the tenant documents in the dashboard's **Discovery assessment** view.
 
 ---
 

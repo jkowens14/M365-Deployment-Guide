@@ -11,7 +11,9 @@ Every action should trace to a finding and risk register entry. Preserve identif
 | P3 | | | | | |
 | P4 | | | | | |
 
-In tenant-specific assessment folders, the Maester importer calculates these counts from the active remediation table. Open includes not-started and reopened work; validation-pending items remain separate until an owner confirms closure.
+In tenant-specific assessment folders, the Maester importer calculates these counts from the active remediation table. The priority is a suggested remediation scheduling urgency, not the risk score. Open includes not-started, in-progress, validation-pending, and reopened work; Complete and legacy Closed statuses count as closed. A validation-pending item remains open until an owner confirms closure.
+
+Maester-managed rows include an automatically suggested Category and its Category Source. The importer assigns Identity, Endpoint Management, Security, or Collaboration when a unique match is found. Ambiguous or unmatched rows use Unassigned / Other. Use the local dashboard to assign Azure, Licensing, Operations, or correct an area; manual category selections are preserved on later imports.
 
 ---
 

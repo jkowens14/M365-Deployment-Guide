@@ -1,45 +1,48 @@
 # Remediation Priority Matrix
 
-## Priority 1
+Remediation priority is the approved urgency for scheduling an action. It is separate from the risk rating calculated from impact and likelihood.
 
-Security controls missing.
+## P1 - Immediate
+
+Address or contain immediately; escalate material exposure to the security or executive owner.
 
 Examples:
 
 - No MFA
-- No Break Glass
-- Legacy Auth Enabled
+- Legacy authentication enabled
+- A missing emergency-access control that risks tenant lockout
 
 ---
 
-## Priority 2
+## P2 - Time-bound
 
-Important security improvements.
+Create an owner-approved plan and target date for a significant security or operational gap.
 
 Examples:
 
-- Defender Gaps
-- BitLocker Gaps
-- Intune Gaps
+- Defender coverage gaps
+- BitLocker or Intune compliance gaps
 
 ---
 
-## Priority 3
+## P3 - Planned
 
-Governance improvements.
+Schedule through normal governance with an owner and review date.
 
 Examples:
 
-- Teams Governance
-- SharePoint Governance
+- Teams governance
+- SharePoint governance
 
 ---
 
-## Priority 4
+## P4 - Optimization
 
-Optimization opportunities.
+Lower-urgency improvement; schedule when capacity permits and do not displace higher-priority work.
 
 Examples:
 
-- Licensing Cleanup
-- Naming Standard Cleanup
+- License optimization
+- Naming-standard cleanup
+
+Maester severity can seed a **suggested** priority in the tracker. Validate applicability, business impact, compensating controls, and dependencies before accepting or changing that suggestion. Do not treat P1-P4 as a risk score.

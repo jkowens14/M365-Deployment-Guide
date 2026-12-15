@@ -16,3 +16,26 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run documentation checks
         run: python3 scripts/check-docs.py
+
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python scripts
+        run: python3 -m py_compile scripts/*.py
+      - name: Run Python tests
+        run: python3 -m unittest discover -s tests -p "test_*.py"
+
+  powershell-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run mocked Graph collector tests
+        shell: pwsh
+        run: ./tests/Collect-MfaCoverage.Tests.ps1
+      - name: Run mocked tenant discovery tests
+        shell: pwsh
+        run: ./tests/Collect-Discovery.Tests.ps1

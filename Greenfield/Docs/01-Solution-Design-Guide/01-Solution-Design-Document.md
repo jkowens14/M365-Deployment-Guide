@@ -15,7 +15,7 @@
 | Item | Value |
 |--------|--------|
 | Version | 1.0 |
-| Status | Approved Reference Architecture |
+| Status | Reference baseline; tenant-specific approval required |
 | Author | Solution Architecture Reference |
 | Review Cycle | Annual |
 | Architecture Type | Cloud-Native |

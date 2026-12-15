@@ -69,7 +69,7 @@ After a Maester run, update the tenant-specific Brownfield assessment, risk, and
 python3 scripts/maester-to-markdown.py
 ```
 
-For the full sequence—run Maester, archive the report, and import it—use the baseline runner:
+For the comprehensive sequence—connect to supported Microsoft 365 services, run Maester's long-running and preview tests plus enabled packs, archive the report, and import it—use the baseline runner:
 
 ```powershell
 pwsh -File ./Tools/Maester/Run-Baseline.ps1
@@ -77,7 +77,15 @@ pwsh -File ./Tools/Maester/Run-Baseline.ps1
 
 See [Run-Maester.md](Tools/Maester/Run-Maester.md) for prerequisites, tenant confirmation, and manual recovery steps.
 
-To review and edit remediation items in a local browser dashboard:
+To collect tenant discovery without running Maester, use:
+
+```powershell
+pwsh -File ./Tools/Maester/Collect-TenantDiscovery.ps1 -TenantId "<tenant-guid>"
+```
+
+This refreshes tenant-local discovery worksheets and stores aggregate CSV/JSON reports, policy/configuration JSON, and current-state/gap-analysis review drafts in the Git-ignored tenant workspace. It automatically refreshes only the managed **Discovery Evidence Review** section in the tenant assessment, both after standalone discovery and during Maester imports, with a backup in the run's evidence folder. Potential gaps remain prompts for human review; no gap decisions or assessor-authored content are overwritten. Identifier-level exports are opt-in. See the [Discovery Process](Brownfield/Assessment-Framework/Discovery-Process.md) for output details, permissions, and evidence-handling guidance.
+
+To review and edit remediation items, or browse Brownfield and Greenfield guides, in a local browser dashboard:
 
 ```bash
 python3 scripts/remediation-dashboard.py --tenant-key <primary-domain>

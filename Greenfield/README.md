@@ -1,6 +1,6 @@
 # Microsoft 365 Business Premium Greenfield Deployment
 
-A production-ready, cloud-native Microsoft 365 deployment reference architecture, implementation guide, runbook library, and project framework for organizations standardizing on:
+A cloud-native reference architecture and implementation guide for organizations evaluating a Microsoft 365 deployment based on:
 
 - Microsoft 365 Business Premium
 - Microsoft Entra ID
@@ -13,6 +13,8 @@ A production-ready, cloud-native Microsoft 365 deployment reference architecture
 - Microsoft Teams
 - Teams Rooms Basic
 - Shared Warehouse PCs
+
+This is a planning baseline, not a production-ready configuration or approval to deploy. Validate licensing, service availability, security requirements, and tenant-specific exceptions before implementation.
 
 ---
 
@@ -48,71 +50,9 @@ A production-ready, cloud-native Microsoft 365 deployment reference architecture
 
 # Repository Structure
 
-```text
-M365-Greenfield-Deployment/
-│
-├── README.md
-│
-├── docs/
-│   │
-│   ├── 01-Solution-Design-Guide/
-│   │   └── 01-Solution-Design-Document.md
-│   │
-│   └── 02-Implementation-Guide/
-│       ├── Volume-1-Foundation-and-Identity.md
-│       ├── Volume-2-Endpoint-Management.md
-│       ├── Volume-3-Security.md
-│       ├── Volume-4-Collaboration.md
-│       └── Volume-5-Operations.md
-│
-├── diagrams/
-│
-│   ├── 01-Architecture/
-│   │   ├── collaboration-architecture.md
-│   │   └── high-level-architecture.md
-│   │
-│   ├── 02-Identity/
-│   │   ├── break-glass-access-flow.md
-│   │   ├── conditional-access-flow.md
-│   │   ├── identity-flow.md
-│   │   └── mfa-registration-flow.md
-│   │
-│   ├── 03-Devices/
-│   │   ├── autopilot-flow.md
-│   │   ├── compliance-evaluation.md
-│   │   ├── device-lifecycle.md
-│   │   ├── intune-enrollment.md
-│   │   ├── shared-pc-mode.md
-│   │   └── update-rings.md
-│   │
-│   ├── 04-Security/
-│   │   ├── asr-rule-design.md
-│   │   ├── defender-architecture.md
-│   │   ├── incident-response-flow.md
-│   │   ├── secure-score-process.md
-│   │   └── security-monitoring.md
-│   │
-│   ├── 05-Collaboration/
-│   │   ├── exchange-mailflow.md
-│   │   ├── onedrive-data-flow.md
-│   │   ├── sharepoint-information-architecture.md
-│   │   ├── teams-governance.md
-│   │   └── teams-rooms-architecture.md
-│   │
-│   ├── 06-Operations/
-│   │   ├── change-management-process.md
-│   │   ├── device-replacement.md
-│   │   ├── escalation-path.md
-│   │   ├── offboarding-workflow.md
-│   │   └── onboarding-workflow.md
-│   │
-│   └── 07-Executive/
-│       ├── business-outcomes.md
-│       ├── deployment-timeline.md
-│       ├── executive-roadmap.md
-│       ├── operating-model.md
-│       └── responsibility-matrix.md
-```
+- [Solution design and implementation guides](Docs/)
+- [Architecture and workflow diagrams](Diagrams/)
+- [Repository-wide deployment and assessment workflow](../README.md)
 
 ---
 
@@ -129,7 +69,7 @@ M365-Greenfield-Deployment/
 Location:
 
 ```text
-docs/01-Solution-Design-Guide/
+Docs/01-Solution-Design-Guide/
 ```
 
 ---
@@ -153,7 +93,7 @@ Covers:
 Location:
 
 ```text
-docs/02-Implementation-Guide/Volume-1-Foundation-and-Identity.md
+Docs/02-Implementation-Guide/Volume-1-Foundation-and-Identity.md
 ```
 
 ---
@@ -175,7 +115,7 @@ Covers:
 Location:
 
 ```text
-docs/02-Implementation-Guide/Volume-2-Endpoint-Management.md
+Docs/02-Implementation-Guide/Volume-2-Endpoint-Management.md
 ```
 
 ---
@@ -197,7 +137,7 @@ Covers:
 Location:
 
 ```text
-docs/02-Implementation-Guide/Volume-3-Security.md
+Docs/02-Implementation-Guide/Volume-3-Security.md
 ```
 
 ---
@@ -218,7 +158,7 @@ Covers:
 Location:
 
 ```text
-docs/02-Implementation-Guide/Volume-4-Collaboration.md
+Docs/02-Implementation-Guide/Volume-4-Collaboration.md
 ```
 
 ---
@@ -239,7 +179,7 @@ Covers:
 Location:
 
 ```text
-docs/02-Implementation-Guide/Volume-5-Operations.md
+Docs/02-Implementation-Guide/Volume-5-Operations.md
 ```
 
 ---
@@ -331,71 +271,54 @@ docs/02-Implementation-Guide/Volume-5-Operations.md
 
 ## Identity
 
-✅ Entra ID
-
-✅ MFA
-
-✅ Conditional Access
-
-✅ SSPR
+- Entra ID
+- MFA
+- Conditional Access
+- Self-Service Password Reset
 
 ---
 
 ## Devices
 
-✅ Entra Joined
-
-✅ Intune Managed
-
-✅ BitLocker Enabled
-
-✅ Defender Protected
+- Entra-joined devices
+- Intune-managed devices
+- BitLocker encryption
+- Defender for Business protection
 
 ---
 
 ## Security
 
-✅ Defender for Business
-
-✅ Vulnerability Management
-
-✅ Attack Surface Reduction
-
-✅ Secure Score Improvement
+- Defender for Business
+- Vulnerability management
+- Attack Surface Reduction
+- Secure Score improvement
 
 ---
 
 ## Collaboration
 
-✅ Exchange Online
-
-✅ SharePoint Online
-
-✅ OneDrive
-
-✅ Microsoft Teams
+- Exchange Online
+- SharePoint Online
+- OneDrive
+- Microsoft Teams
 
 ---
 
 ## Meeting Rooms
 
-✅ Teams Rooms Basic
-
-✅ Exchange Resource Mailboxes
-
-✅ Teams Admin Center Administration
+- Teams Rooms Basic
+- Exchange resource mailboxes
+- Teams Admin Center administration
 
 ---
 
 ## Warehouse Operations
 
-✅ Shared PC Mode
-
-✅ Individual User Accountability
-
-✅ Intune Management
-
-✅ Defender Protection
+- Shared PC Mode
+- Individual user accountability
+- Intune management
+- Defender protection
 
 ---
 
