@@ -5,6 +5,7 @@ Maester is a Microsoft 365 security test framework. Installation should be perfo
 ## Prerequisites
 
 - PowerShell 7.4 or later
+- Python 3.9 or later available as `python3` or `python` on `PATH` for the scripted baseline
 - Internet access to the PowerShell Gallery
 - An account with tenant read permissions appropriate to the test scope
 - A change-controlled location for reports and exported evidence
@@ -57,6 +58,7 @@ Get-MgContext
 ## Verification
 
 - Confirm the Maester module loads.
+- Run `python --version` or `python3 --version` and confirm a working Python 3.9 or later is available. On Windows, Microsoft Store app execution aliases can appear on `PATH` without a working Python installation; install Python and add it to `PATH`, or disable the aliases in Windows Settings if they interfere.
 - Confirm the correct tenant context.
 - Confirm required Microsoft Graph permissions are consented.
 - Run a limited test set before a full assessment.

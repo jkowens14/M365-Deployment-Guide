@@ -288,12 +288,10 @@ ga-breakglass-02
 
 Requirements:
 
-- Strong, unique credentials stored in separate secure locations
-- Cloud-only identities
-- Permanent Global Administrator assignment limited to the two emergency accounts
-- Excluded from Conditional Access only where an exclusion is necessary to preserve emergency access
-- MFA or another approved authentication method configured according to organizational policy
-- Monitored through sign-in alerts
+- Cloud-only `onmicrosoft.com` identities with permanently active Global Administrator assignments for emergency use
+- Phishing-resistant authentication, such as FIDO2 security keys, independent of routine administrator methods; credentials stored securely in separate locations
+- Excluded from Conditional Access policies that could block or restrict emergency sign-in
+- Sign-in and audit activity monitored and alerted; access tested at least every 90 days
 
 ---
 
@@ -369,70 +367,16 @@ finance@
 
 # 9. Conditional Access Architecture
 
-## Policy 1
+This is the proposed target state, not a statement that policies are enabled. Use [Volume 1, Section 9](../02-Implementation-Guide/Volume-1-Foundation-and-Identity.md#section-9---conditional-access) for exact assignments, pilot, exclusions, validation, and rollback.
 
-### Require MFA
+| Policy | Intended production scope | Access control | Deployment dependency |
+|---|---|---|---|
+| `CA-Require-MFA-AllUsers` | All users, all resources | Require MFA | Register methods and validate guest and special-account access. |
+| `CA-Block-Legacy-Authentication` | All users, all resources; legacy client categories | Block access | Inventory and remediate legacy clients. |
+| `CA-Require-Compliant-Device` | Approved users; Office 365 suite | Require a compliant device | Volume 2 compliance and enrollment readiness. |
+| `CA-Admin-Protection` | Selected built-in administrative roles and a governed group for other scoped administrators; all resources | Require MFA **and** a compliant device | Volume 2 administrator-device readiness. |
 
-Target:
-
-- All Users
-
-Exclude:
-
-- Break Glass Accounts
-
-Status:
-
-✅ Enabled
-
----
-
-## Policy 2
-
-### Block Legacy Authentication
-
-Target:
-
-- All Users
-
-Status:
-
-✅ Enabled
-
----
-
-## Policy 3
-
-### Require Compliant Devices
-
-Applications:
-
-- Exchange Online
-- SharePoint Online
-- Microsoft Teams
-
-Status:
-
-✅ Enabled
-
----
-
-## Policy 4
-
-### Administrator Protection
-
-Target:
-
-- Administrative Roles
-
-Requirements:
-
-- MFA
-- Compliant Device
-
-Status:
-
-✅ Enabled
+Exclude emergency access accounts from restrictive policies. Record other exceptions individually with compensating controls. Guest and Teams Rooms access, including Teams Rooms Basic licensing, require a separate compatibility review. Applicable policies combine; report-only does not enforce controls. Pilot each policy, enforce MFA and legacy protection when ready, and defer device-policy enforcement until the endpoint handoff.
 
 ---
 

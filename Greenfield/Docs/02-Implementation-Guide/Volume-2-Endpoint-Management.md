@@ -26,7 +26,7 @@ This guide provides implementation procedures for:
 
 - Volume 1 Complete
 - Microsoft Entra ID Operational
-- Conditional Access Configured
+- Volume 1 MFA and legacy-authentication Conditional Access policies enforced for the approved production scope; device-compliance policies may remain report-only pending this volume
 - Dynamic Groups Created
 - Administrative Accounts Created
 
@@ -254,6 +254,19 @@ Add notifications if desired.
 ### Validation
 
 - [ ] Non-compliance detected
+
+---
+
+## Task 4.3 Complete the Conditional Access device-policy handoff
+
+1. Assign and verify suitable Intune compliance policies for every platform in the approved pilot, including administrator workstations and applicable shared devices. Confirm representative devices report compliant and that noncompliant devices are identified.
+2. With the identity and device owners, review the report-only results and exceptions for `CA-Require-Compliant-Device` and `CA-Admin-Protection` in [Volume 1, Section 9](Volume-1-Foundation-and-Identity.md#section-9---conditional-access). Test enrollment, sign-in, application dependencies, guests, shared devices, and emergency access as described there.
+3. Enable each policy for its approved pilot, verify the expected allow and deny outcomes, then expand to the approved production scope. Keep policies in report-only if the prerequisites or exception controls are not ready.
+
+### Validation
+
+- [ ] Device and administrator policies are enforced for the approved production scope, or the outstanding dependency and risk are recorded.
+- [ ] A compliant device is allowed, a noncompliant device is blocked, and emergency access remains functional.
 
 ---
 

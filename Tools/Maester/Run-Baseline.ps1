@@ -17,6 +17,7 @@ $mfaCoverageCollector = Join-Path $PSScriptRoot 'Collect-MfaCoverage.ps1'
 $discoveryCollector = Join-Path $PSScriptRoot 'Collect-Discovery.ps1'
 . $mfaCoverageCollector
 . $discoveryCollector
+. (Join-Path $PSScriptRoot 'Resolve-Python.ps1')
 $originalLocation = Get-Location
 
 try {
@@ -43,31 +44,7 @@ try {
         throw '-SharePointAdminUrl requires -SharePointClientId.'
     }
 
-    $python = Get-Command python3 -ErrorAction SilentlyContinue
-    if (-not $python) {
-        $python = Get-Command python -ErrorAction SilentlyContinue
-    }
-    if (-not $python -or $python.CommandType -ne 'Application') {
-        throw 'Python 3.9 or newer was not found as python3 or python.'
-    }
-    $pythonVersionOutput = & $python.Source --version 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        throw "Could not determine the Python version using $($python.Source)."
-    }
-    $pythonVersionMatch = [regex]::Match(
-        [string]$pythonVersionOutput,
-        '^Python (?<major>\d+)\.(?<minor>\d+)'
-    )
-    if (
-        -not $pythonVersionMatch.Success -or
-        [int]$pythonVersionMatch.Groups['major'].Value -lt 3 -or
-        (
-            [int]$pythonVersionMatch.Groups['major'].Value -eq 3 -and
-            [int]$pythonVersionMatch.Groups['minor'].Value -lt 9
-        )
-    ) {
-        throw "Python 3.9 or newer is required. Found: $pythonVersionOutput"
-    }
+    $python = Resolve-BaselinePython
 
     $graphContext = Get-MgContext
     if ($TenantId -and $graphContext -and $graphContext.TenantId -ne $TenantId) {
@@ -256,7 +233,8 @@ try {
     Write-Host "Maester run archived in: $runFolder"
     Write-Host 'Review test errors and findings before making remediation decisions.'
     $resolvedTenantKey = if ($TenantKey) { $TenantKey } else { $reportDomain }
-    Write-Host "To edit the tracker, run: python3 scripts/remediation-dashboard.py --tenant-key $resolvedTenantKey"
+    $pythonPath = $python.Source.Replace("'", "''")
+    Write-Host "To edit the tracker, run: & '$pythonPath' scripts/remediation-dashboard.py --tenant-key $resolvedTenantKey"
 }
 finally {
     Set-Location -LiteralPath $originalLocation

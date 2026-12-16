@@ -403,10 +403,11 @@ def render_markdown(text: str, source_path: Path) -> str:
     )
     output: list[str] = []
     paragraph: list[str] = []
-    list_tag: str | None = None
     table_rows: list[list[str]] = []
     code_lines: list[str] | None = None
     code_language = ""
+    fence_length = 0
+    fence_indent = 0
 
     def flush_paragraph() -> None:
         if paragraph:
@@ -416,12 +417,6 @@ def render_markdown(text: str, source_path: Path) -> str:
                 ) + "</p>"
             )
             paragraph.clear()
-
-    def close_list() -> None:
-        nonlocal list_tag
-        if list_tag:
-            output.append(f"</{list_tag}>")
-            list_tag = None
 
     def flush_table() -> None:
         if not table_rows:
@@ -438,9 +433,14 @@ def render_markdown(text: str, source_path: Path) -> str:
         output.append("</table>")
         table_rows.clear()
 
-    for line in text.splitlines():
+    lines = text.splitlines()
+    list_pattern = re.compile(r"^( {0,3})([-*+]|\d{1,9}[.)])( +)(.*)$")
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
         if code_lines is not None:
-            if line.startswith("```"):
+            if re.fullmatch(r" {0,3}`{" + str(fence_length) + r",}\s*", line):
                 language = f' class="language-{html.escape(code_language, quote=True)}"' if code_language else ""
                 output.append(
                     f"<pre><code{language}>{html.escape(chr(10).join(code_lines))}</code></pre>"
@@ -448,20 +448,22 @@ def render_markdown(text: str, source_path: Path) -> str:
                 code_lines = None
                 code_language = ""
             else:
-                code_lines.append(line)
+                spaces = len(line) - len(line.lstrip(" "))
+                code_lines.append(line[min(spaces, fence_indent):])
             continue
 
-        if line.startswith("```"):
+        fence = re.match(r"^( {0,3})(`{3,})([^`]*)$", line)
+        if fence:
             flush_paragraph()
-            close_list()
             flush_table()
-            code_language = line[3:].strip()
+            fence_indent = len(fence.group(1))
+            fence_length = len(fence.group(2))
+            code_language = fence.group(3).strip()
             code_lines = []
             continue
 
         if line.startswith("|") and line.endswith("|"):
             flush_paragraph()
-            close_list()
             cells = [cell.strip() for cell in line.strip("|").split("|")]
             if all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
                 continue
@@ -472,25 +474,48 @@ def render_markdown(text: str, source_path: Path) -> str:
         heading = re.match(r"^(#{1,6})\s+(.+)$", line)
         if heading:
             flush_paragraph()
-            close_list()
             level = len(heading.group(1))
             content = inline_markdown(heading.group(2), source_path)
             output.append(f"<h{level}>{content}</h{level}>")
             continue
 
-        bullet = re.match(r"^\s*[-*+]\s+(.+)$", line)
-        numbered = re.match(r"^\s*\d+[.)]\s+(.+)$", line)
-        if bullet or numbered:
+        item = list_pattern.match(line)
+        if item:
             flush_paragraph()
-            tag = "ul" if bullet else "ol"
-            if list_tag != tag:
-                close_list()
-                output.append(f"<{tag}>")
-                list_tag = tag
-            item_text = (bullet or numbered).group(1)
-            output.append(f"<li>{inline_markdown(item_text, source_path)}</li>")
+            indent = len(item.group(1))
+            marker = item.group(2)
+            ordered = marker[0].isdigit()
+            tag = "ol" if ordered else "ul"
+            start = int(marker[:-1]) if ordered else 1
+            start_attribute = f' start="{start}"' if ordered and start != 1 else ""
+            output.append(f"<{tag}{start_attribute}>")
+            while item:
+                content_indent = len(item.group(1) + item.group(2) + item.group(3))
+                item_lines = [item.group(4)]
+                while index < len(lines):
+                    continuation = lines[index]
+                    if not continuation.strip():
+                        item_lines.append("")
+                        index += 1
+                    elif len(continuation) - len(continuation.lstrip(" ")) >= content_indent:
+                        item_lines.append(continuation[content_indent:])
+                        index += 1
+                    else:
+                        break
+                item_html = render_markdown("\n".join(item_lines), source_path)
+                output.append(f"<li>{item_html}</li>")
+                item = list_pattern.match(lines[index]) if index < len(lines) else None
+                if (
+                    not item
+                    or len(item.group(1)) != indent
+                    or item.group(2)[0].isdigit() != ordered
+                    or (ordered and item.group(2)[-1] != marker[-1])
+                    or (not ordered and item.group(2) != marker)
+                ):
+                    break
+                index += 1
+            output.append(f"</{tag}>")
             continue
-        close_list()
 
         if line.startswith(">"):
             flush_paragraph()
@@ -503,7 +528,6 @@ def render_markdown(text: str, source_path: Path) -> str:
             paragraph.append(line)
 
     flush_paragraph()
-    close_list()
     flush_table()
     if code_lines is not None:
         output.append(f"<pre><code>{html.escape(chr(10).join(code_lines))}</code></pre>")
@@ -842,7 +866,7 @@ tr.group td{background:#f4f5f7;color:#344563;font-weight:700;padding-top:12px}
 .field textarea{min-height:76px;resize:vertical}.links{display:flex;gap:12px;margin:10px 0;color:var(--blue)}.links a{color:var(--blue);overflow-wrap:anywhere}
 .hint{font-size:12px;color:var(--muted)}#message{min-height:20px;color:#216e4e;margin-top:8px}
 .doc-nav{padding:10px 12px;position:relative;overflow:visible}.doc-nav input{width:min(360px,100%);margin-bottom:8px}.doc-tree{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px}.doc-folder{position:relative;flex:0 0 auto;margin:0}.doc-folder>summary{list-style:none;cursor:pointer;padding:7px 9px;border-radius:5px;font-size:13px;font-weight:650;color:#344563}.doc-folder>summary::-webkit-details-marker{display:none}.doc-folder>summary::before{content:"›";display:inline-block;width:15px;transition:transform .12s}.doc-folder[open]>summary::before{transform:rotate(90deg)}.doc-folder>summary:hover{background:#f4f5f7}.doc-folder-content{margin-left:10px;padding-left:7px;border-left:1px solid var(--line)}#docList>.doc-tree>.doc-folder>.doc-folder-content{position:absolute;top:calc(100% + 4px);left:0;z-index:6;min-width:260px;max-width:min(420px,85vw);max-height:min(65vh,620px);overflow:auto;margin:0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:7px;box-shadow:0 8px 24px #172b4d26}#docList>.doc-tree>.doc-folder>.doc-folder-content .doc-folder-content{position:static;min-width:0;max-width:none;max-height:none;overflow:visible;margin-left:10px;padding:2px 0 2px 7px;background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:none}.doc-link{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--ink);font-weight:400;padding:6px 8px;line-height:1.35;margin:1px 0}.doc-link:hover,.doc-link.selected{background:#e9f2ff;color:#0747a6}.doc-link small{display:block;color:var(--muted);font-size:10px;font-weight:400;overflow-wrap:anywhere}
-.doc-content{padding:clamp(18px,4vw,48px);min-height:60vh;max-width:100%;overflow-wrap:anywhere}.doc-content h1,.doc-content h2,.doc-content h3,.doc-content h4{line-height:1.25;margin:1.5em 0 .55em}.doc-content h1:first-child{margin-top:0;font-size:30px}.doc-content h2{border-bottom:1px solid var(--line);padding-bottom:7px}.doc-content p{margin:0 0 1em}.doc-content ul,.doc-content ol{padding-left:1.6em;margin:.4em 0 1em}.doc-content li{padding:.15em 0}.doc-content pre{overflow:auto;background:#f4f5f7;border:1px solid var(--line);border-radius:6px;padding:14px;line-height:1.5}.doc-content code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f4f5f7;border-radius:3px;padding:.1em .3em}.doc-content pre code{background:transparent;padding:0}.doc-content table{border-collapse:collapse;display:block;overflow:auto;margin:1em 0 1.5em}.doc-content th,.doc-content td{border:1px solid var(--line);padding:8px 10px;min-width:80px}.doc-content th{position:static;background:#f4f5f7;color:var(--ink)}.doc-content a{color:var(--blue);text-decoration:underline}.doc-content blockquote{margin:1em 0;padding:8px 14px;border-left:3px solid #b3bac5;color:var(--muted)}.doc-empty{color:var(--muted)}
+.doc-content{padding:clamp(18px,4vw,48px);min-height:60vh;max-width:100%;overflow-wrap:anywhere}.doc-content h1,.doc-content h2,.doc-content h3,.doc-content h4{line-height:1.25;margin:1.5em 0 .55em}.doc-content h1:first-child{margin-top:0;font-size:30px}.doc-content h2{border-bottom:1px solid var(--line);padding-bottom:7px}.doc-content p{margin:0 0 1em}.doc-content ul,.doc-content ol{padding-left:1.6em;margin:.4em 0 1em}.doc-content li{padding:.15em 0}.doc-content li>p{margin:0}.doc-content li>p+p{margin-top:.6em}.doc-content pre{overflow:auto;background:#f4f5f7;border:1px solid var(--line);border-radius:6px;padding:14px;line-height:1.5}.doc-content code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f4f5f7;border-radius:3px;padding:.1em .3em}.doc-content pre code{background:transparent;padding:0}.doc-content table{border-collapse:collapse;display:block;overflow:auto;margin:1em 0 1.5em}.doc-content th,.doc-content td{border:1px solid var(--line);padding:8px 10px;min-width:80px}.doc-content th{position:static;background:#f4f5f7;color:var(--ink)}.doc-content a{color:var(--blue);text-decoration:underline}.doc-content blockquote{margin:1em 0;padding:8px 14px;border-left:3px solid #b3bac5;color:var(--muted)}.doc-empty{color:var(--muted)}
 .doc-content figure.mermaid-diagram{margin:1.5em 0;padding:14px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fbfcfe}.doc-content figure.mermaid-diagram svg{display:block;max-width:none}.doc-content figure.diagram-error{border-color:#ffbdad;background:#fff7f5}
 .empty{padding:24px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:950px){main,.remediation-workspace{grid-template-columns:1fr}.detail{position:static}.table-wrap{max-height:55vh}.doc-content{padding:22px}}
 </style>
@@ -873,6 +897,8 @@ tr.group td{background:#f4f5f7;color:#344563;font-weight:700;padding-top:12px}
         <input id="search" type="search" placeholder="Search finding, test ID, owner…">
         <select id="priority"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select>
         <select id="status"><option value="">All statuses</option><option>Not Started</option><option>In Progress</option><option>Validation Pending</option><option>Complete</option><option>Reopened</option></select>
+        <select id="category" aria-label="Filter by category"><option value="">All categories</option></select>
+        <select id="groupBy" aria-label="Group remediation items"><option value="priority">Group by priority</option><option value="category">Group by category</option></select>
       </div>
       <div class="stats" id="stats">Loading tracker…</div>
       <div class="table-wrap"><table><thead><tr><th>Priority</th><th>Finding</th><th>Category</th><th>Status</th><th>Owner</th><th>Target</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -979,11 +1005,14 @@ function ganttSvg(source){
 function renderMermaidDiagrams(container){for(const code of container.querySelectorAll('pre > code.language-mermaid')){const pre=code.parentElement,source=code.textContent.trim(),figure=node('figure',undefined,'mermaid-diagram');try{const svg=/^flowchart\b/i.test(source)?flowchartSvg(source):/^gantt\b/i.test(source)?ganttSvg(source):null;if(!svg)throw new Error('This Mermaid diagram type is not supported in the local viewer');figure.append(svg)}catch(error){figure.classList.add('diagram-error');figure.append(node('p',`${error.message}. Mermaid source is shown below.`,'hint'));figure.append(pre.cloneNode(true))}pre.replaceWith(figure)}}
 async function openDocument(path){byId('docContent').replaceChildren(node('p','Loading document…','doc-empty'));try{const response=await fetch(`/api/document?path=${encodeURIComponent(path)}`);const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not load document');currentDocPath=result.path;byId('docContent').replaceChildren();const heading=node('div',`${result.path} · ${result.title}`,'hint');heading.style.marginBottom='20px';byId('docContent').append(heading);const rendered=node('div');rendered.innerHTML=result.html;byId('docContent').append(rendered);renderMermaidDiagrams(rendered);renderDocumentList();byId('docContent').scrollTop=0}catch(error){byId('docContent').replaceChildren(node('p',`Could not load document: ${error.message}`,'doc-empty'))}}
 byId('docContent').addEventListener('click',event=>{const link=event.target.closest('a');if(!link||!link.href.startsWith(location.origin+'/api/document?path='))return;event.preventDefault();const url=new URL(link.href);openDocument(url.searchParams.get('path'))});
-function filtered(){const q=byId('search').value.toLowerCase();const p=byId('priority').value;const s=byId('status').value;return items.filter(x=>(!p||x.priority===p)&&(!s||x.status===s)&&(!q||[x.testId,x.findingId,x.title,x.category,x.owner].join(' ').toLowerCase().includes(q)))}
-function render(){const body=byId('rows');body.replaceChildren();const rows=filtered();byId('stats').textContent=`${rows.length} shown · ${items.length} total`;
+function itemCategory(item){return item.category||'Unassigned / Other'}
+function updateCategoryFilter(){const select=byId('category'),selected=select.value;const categories=new Set(items.map(itemCategory));if(selected)categories.add(selected);select.replaceChildren();const all=node('option','All categories');all.value='';select.append(all);for(const category of [...categories].sort((a,b)=>a.localeCompare(b))){const option=node('option',category);option.value=category;select.append(option)}select.value=selected}
+function filtered(){const q=byId('search').value.toLowerCase();const p=byId('priority').value;const s=byId('status').value;const c=byId('category').value;return items.filter(x=>(!p||x.priority===p)&&(!s||x.status===s)&&(!c||itemCategory(x)===c)&&(!q||[x.testId,x.findingId,x.title,itemCategory(x),x.owner].join(' ').toLowerCase().includes(q)))}
+function render(){updateCategoryFilter();const body=byId('rows');body.replaceChildren();const rows=filtered();byId('stats').textContent=`${rows.length} shown · ${items.length} total`;
  if(!rows.length){const tr=node('tr');const td=node('td','No matching remediation items.','empty');td.colSpan=6;tr.append(td);body.append(tr);return}
- for(const p of ['P1','P2','P3','P4']){const group=rows.filter(x=>x.priority===p);if(!group.length)continue;const heading=node('tr',undefined,'group');const cell=node('td',`${p} · ${group.length} item${group.length===1?'':'s'}`);cell.colSpan=6;heading.append(cell);body.append(heading);
-  for(const item of group){const tr=node('tr',undefined,`item${item.testId===selectedId?' selected':''}`);tr.addEventListener('click',()=>showDetail(item.testId));const pcell=node('td');pcell.append(node('span',p,`pill ${p}`));tr.append(pcell);tr.append(node('td',item.title));tr.append(node('td',item.category));tr.append(node('td',item.status));tr.append(node('td',item.owner||'Unassigned'));tr.append(node('td',item.targetDate));body.append(tr)}
+ const byCategory=byId('groupBy').value==='category';const priorities=['P1','P2','P3','P4'];const groups=byCategory?[...new Set(rows.map(itemCategory))].sort((a,b)=>a.localeCompare(b)):priorities;
+ for(const name of groups){const group=rows.filter(x=>byCategory?itemCategory(x)===name:x.priority===name);if(!group.length)continue;if(byCategory)group.sort((a,b)=>(priorities.indexOf(a.priority)+1||priorities.length+1)-(priorities.indexOf(b.priority)+1||priorities.length+1));const heading=node('tr',undefined,'group');const cell=node('td',`${name} · ${group.length} item${group.length===1?'':'s'}`);cell.colSpan=6;heading.append(cell);body.append(heading);
+  for(const item of group){const tr=node('tr',undefined,`item${item.testId===selectedId?' selected':''}`);tr.addEventListener('click',()=>showDetail(item.testId));const pcell=node('td');pcell.append(node('span',item.priority,`pill ${item.priority}`));tr.append(pcell);tr.append(node('td',item.title));tr.append(node('td',itemCategory(item)));tr.append(node('td',item.status));tr.append(node('td',item.owner||'Unassigned'));tr.append(node('td',item.targetDate));body.append(tr)}
  }
 }
 function showDetail(testId){selectedId=testId;const item=items.find(x=>x.testId===testId);if(!item)return;render();const pane=byId('detail');pane.replaceChildren();
@@ -1060,7 +1089,7 @@ function showRiskDetail(riskId){
  });
 }
 async function addRisk(){const button=byId('addRisk');button.disabled=true;byId('riskStats').textContent='Adding risk…';const existingIds=new Set(riskItems.map(item=>item.riskId));try{const response=await fetch('/api/risk-create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tenantKey:currentTenantKey})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not add risk');riskItems=result;const created=riskItems.find(item=>!existingIds.has(item.riskId));renderRiskItems();if(created)showRiskDetail(created.riskId)}catch(error){byId('riskStats').textContent=`Could not add risk: ${error.message}`}finally{button.disabled=false}}
-for(const id of ['search','priority','status'])byId(id).addEventListener('input',render);
+for(const id of ['search','priority','status','category','groupBy'])byId(id).addEventListener('input',render);
 for(const id of ['riskSearch','riskStatus','riskReviewFilter'])byId(id).addEventListener('input',renderRiskItems);
 byId('addRisk').addEventListener('click',addRisk);
 byId('discoveryDocument').addEventListener('change',event=>{currentDiscoveryName=event.target.value;loadDiscoveryDocument(currentDiscoveryName).catch(error=>{byId('discoveryMessage').textContent=`Could not load discovery document: ${error.message}`})});

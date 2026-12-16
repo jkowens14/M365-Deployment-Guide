@@ -938,6 +938,36 @@ class MaesterImportTests(unittest.TestCase):
             server.server_close()
             thread.join()
 
+    def test_dashboard_renders_fenced_code_in_numbered_lists(self):
+        spec = importlib.util.spec_from_file_location(
+            "remediation_dashboard_markdown",
+            ROOT / "scripts" / "remediation-dashboard.py",
+        )
+        dashboard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dashboard)
+        source = ROOT / "Greenfield" / "Docs" / "02-Implementation-Guide" / "Volume-1-Foundation-and-Identity.md"
+        procedure = source.read_text(encoding="utf-8").split("### Procedure", 1)[1].split("### Validation", 1)[0]
+        rendered = dashboard.render_markdown(procedure, source)
+
+        self.assertEqual(rendered.count("<ol>"), 1)
+        self.assertEqual(rendered.count("<li>"), 5)
+        self.assertIn('<pre><code class="language-text">https://setup.microsoft.com</code></pre>', rendered)
+        self.assertIn('<pre><code class="language-text">Create Account</code></pre>', rendered)
+        self.assertNotIn("```", rendered)
+        self.assertRegex(rendered, r"(?s)<li>.*?Browse to:.*?<pre>.*?</pre></li>")
+
+        nested = dashboard.render_markdown(
+            "4. Parent\n\n   - Child\n\n     ```mermaid\n"
+            "     flowchart A --&gt; B\n     ```\n\n5. Next\n\n"
+            "   ````text\n   ```\n   <tag>\n   ````\n\nAfter list.",
+            source,
+        )
+        self.assertIn('<ol start="4">', nested)
+        self.assertIn("<ul>", nested)
+        self.assertIn('<code class="language-mermaid">flowchart A --&amp;gt; B</code>', nested)
+        self.assertIn('<code class="language-text">```\n&lt;tag&gt;</code>', nested)
+        self.assertIn("</ol>\n<p>After list.</p>", nested)
+
     def test_dashboard_document_navigation_and_reader_endpoints(self):
         report = self.write_report(
             "TestResults-docs.json",

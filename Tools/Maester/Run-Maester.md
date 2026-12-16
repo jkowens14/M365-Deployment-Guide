@@ -21,6 +21,8 @@ pwsh -File ./Tools/Maester/Run-Baseline.ps1
 
 The script checks for PowerShell 7.4+, Maester, and Python 3.9+. It uses `Connect-Maester -Service All -IncludePreview` to connect all supported Microsoft 365 services, displays the connected tenant and account, and asks for confirmation before running. By default, it uses interactive browser authentication. This is important for tenants with Security Defaults, which block device-code authentication. Pass `-UseDeviceCode` only when your tenant permits that flow. The comprehensive run includes Maester's long-running and preview tests and installed packs enabled by the Maester configuration, so it may take substantially longer and require additional service-specific consent or modules. If a service cannot connect, review Maester's connection summary and test errors; do not treat an incomplete run as a pass. To guard against using the wrong signed-in tenant, optionally provide its tenant ID:
 
+The baseline tries `python3` and then `python` applications on `PATH` until it finds a working Python 3.9 or later. This includes trying another installation when a Windows Store alias is not usable. See [Install Maester](Install-Maester.md) if no compatible interpreter is found.
+
 ```powershell
 pwsh -File ./Tools/Maester/Run-Baseline.ps1 -TenantId "00000000-0000-0000-0000-000000000000"
 ```
